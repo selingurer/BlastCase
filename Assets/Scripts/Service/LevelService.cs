@@ -1,39 +1,57 @@
 ﻿using System.Linq;
+using Game;
 using ScriptableObject;
 using VContainer;
+using VContainer.Unity;
 
 namespace Service
 {
-    public interface ILevelService
+    public class LevelService : ILevelService, IStartable
+
     {
-        public LevelConfig CurrentLevel();
-        public void NextLevel();
+    private UserService userService;
+    private LevelDatabase levelDatabase;
+    private LevelConfig currentLevel;
+    private CubeFactory cubeFactory;
+    private int currentLevelIndex;
+
+    [Inject]
+    public LevelService(LevelDatabase levelDatabase, UserService userService, CubeFactory cubeFactory)
+    {
+        this.levelDatabase = levelDatabase;
+        this.userService = userService;
+        this.cubeFactory = cubeFactory;
+        currentLevelIndex = userService.GetUserLevel();
+        SetCurrentLevel(GetCurrentLevel());
     }
 
-    public class LevelService : ILevelService
+    public void CreateLevel()
     {
-        private UserService userService;
-        private LevelDatabase levelDatabase;
-        private int currentLevel;
+        cubeFactory.SpawnRandomCube();
+    }
 
-        [Inject]
-        public LevelService(LevelDatabase levelDatabase, UserService userService)
-        {
-            this.levelDatabase = levelDatabase;
-            this.userService = userService;
-            currentLevel = userService.GetUserLevel();
-        }
+    public LevelConfig GetCurrentLevel()
+    {
+        LevelConfig config = levelDatabase.Levels
+            .FirstOrDefault(x => x.LevelID == currentLevelIndex);
+        return config;
+    }
 
-        public LevelConfig CurrentLevel()
-        {
-            return levelDatabase.Levels
-                .FirstOrDefault(x => x.LevelID == currentLevel);
-        }
+    public void SetCurrentLevel(LevelConfig config)
+    {
+        currentLevel = config;
+    }
 
-        public void NextLevel()
-        {
-            currentLevel ++;
-            userService.SetUserLevel(currentLevel);
-        }
+    public void NextLevel()
+    {
+        currentLevelIndex++;
+        userService.SetUserLevel(currentLevelIndex);
+        SetCurrentLevel(GetCurrentLevel());
+    }
+
+    public void Start()
+    {
+        
+    }
     }
 }

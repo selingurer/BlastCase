@@ -5,12 +5,12 @@
     namespace Game.Grid
     {
         [System.Serializable]
-        public class TileCell
+        public class TileCell : MonoBehaviour
         {
             public int Row;         
             public int Col;         
             public Vector2 WorldPos; 
-            public GameObject OccupiedObject; // Bu hücrede hangi obje var?
+            public IGridPlaceable OccupiedObject; 
 
             public TileCell(int row, int col, Vector2 worldPos)
             {
@@ -20,7 +20,7 @@
                 OccupiedObject = null;
             }
 
-            public bool IsEmpty()
+            public bool Clear()
             {
                 return OccupiedObject == null;
             }

@@ -1,6 +1,8 @@
-﻿namespace Service
+﻿using VContainer.Unity;
+
+namespace Service
 {
-    public class UserService
+    public class UserService : IStartable
     {
         private int levelID = 1;
 
@@ -12,6 +14,11 @@
         public void SetUserLevel(int level)
         {
             levelID = level;
+        }
+
+        public void Start()
+        {
+            
         }
     }
 }

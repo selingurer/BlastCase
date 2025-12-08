@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Level3
   m_EditorClassIdentifier: 
   LevelGoals:
-  - Goal: {fileID: 1839260549422016726, guid: e67dc333886bb824c97700447c453ea8, type: 3}
+  - Type: 0
     GoalCount: 1
-  - Goal: {fileID: 4034923787473690808, guid: 8bab712cbcdfa2b4e92b8434e7603643, type: 3}
+  - Type: 0
     GoalCount: 2
   MovesCount: 30
-  InitialLayout: 10
+  LevelID: 3

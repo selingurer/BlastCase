@@ -15,3 +15,5 @@ MonoBehaviour:
   GridWith: 5.5
   GridHeight: 6
   GridSizeAuto: 1
+  CubeRenderer: {fileID: 7470522459141087653, guid: db6c3b74c5cdd814281b292befcde03e, type: 3}
+  gridPrefab: {fileID: 7263181304324545485, guid: 4386e99d9f8b2884798375bd8e5df5ef, type: 3}

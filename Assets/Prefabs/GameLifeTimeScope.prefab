@@ -46,9 +46,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   parentReference:
     TypeName: 
-  autoRun: 0
+  autoRun: 1
   autoInjectGameObjects: []
-  gridPlaceableData: {fileID: 11400000, guid: c858688d67258464d8b49fa5433f23db, type: 2}
   gridConfig: {fileID: 11400000, guid: 0f8ce6570dfbbfe49ac7b3090d9574a3, type: 2}
-  rectGrid: {fileID: 0}
-  gridSpriteRenderer: {fileID: 0}
+  levelDatabase: {fileID: 11400000, guid: 08d12c54eaec97240a0e081913002aee, type: 2}
+  gridPlaceable: {fileID: 11400000, guid: 5a33914589c2f0d42b1c3c60e499d224, type: 2}

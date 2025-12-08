@@ -30,7 +30,8 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
-  m_Children: []
+  m_Children:
+  - {fileID: 8411782924080783991}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -106,6 +107,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   goalType: 3
+  particlePrefab: {fileID: 7609760337472490679}
+  gridPlaceableType: 4
 --- !u!61 &3041058425732758655
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -152,3 +155,94 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1, y: 1.2}
   m_EdgeRadius: 0
+--- !u!1001 &788194041190480643
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 7911470914825265315}
+    m_Modifications:
+    - target: {fileID: 4177345479458066205, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4177345479458066205, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.g
+      value: 0.7960785
+      objectReference: {fileID: 0}
+    - target: {fileID: 4177345479458066205, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.r
+      value: 0.909804
+      objectReference: {fileID: 0}
+    - target: {fileID: 6974445880997502060, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.b
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6974445880997502060, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.g
+      value: 0.7803922
+      objectReference: {fileID: 0}
+    - target: {fileID: 6974445880997502060, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: InitialModule.startColor.maxColor.r
+      value: 0.9058824
+      objectReference: {fileID: 0}
+    - target: {fileID: 7163950441999071156, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: m_Name
+      value: Triangle
+      objectReference: {fileID: 0}
+    - target: {fileID: 9100809808880392564, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9100809808880392564, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9100809808880392564, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9100809808880392564, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 9100809808880392564, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9100809808880392564, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9100809808880392564, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9100809808880392564, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9100809808880392564, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9100809808880392564, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+--- !u!1 &7609760337472490679 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7163950441999071156, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+  m_PrefabInstance: {fileID: 788194041190480643}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8411782924080783991 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 9100809808880392564, guid: b3a20da74f667264dbe1bfc805baed00, type: 3}
+  m_PrefabInstance: {fileID: 788194041190480643}
+  m_PrefabAsset: {fileID: 0}

@@ -173,7 +173,8 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      rocket_left_0: -2801188383532362932
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
