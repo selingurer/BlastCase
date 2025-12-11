@@ -1,16 +1,35 @@
-﻿using System;
-using UnityEngine;
+﻿using UnityEngine;
 
-namespace DefaultNamespace
+namespace UI
 {
     public class BasePanel : MonoBehaviour, IPanel
     {
         [SerializeField] private RectTransform rectTransform;
+        
+       
         private void Start()
         {
             FitSafeArea();
         }
 
+        public void OnEnable()
+        {
+            Register();
+        }
+
+        private void OnDisable()
+        {
+            UnRegister();
+        }
+
+        protected virtual void Register()
+        {
+            
+        }  
+        protected virtual void UnRegister()
+        {
+            
+        }
         public void FitSafeArea()
         {
             var safe = Screen.safeArea;

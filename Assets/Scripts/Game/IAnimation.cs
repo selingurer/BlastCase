@@ -1,7 +1,9 @@
-﻿namespace Game
+﻿using Cysharp.Threading.Tasks;
+
+namespace Game
 {
     public interface IAnimation
     {
-        void AnimationPlay();
+        UniTaskVoid AnimationPlay();
     }
 }

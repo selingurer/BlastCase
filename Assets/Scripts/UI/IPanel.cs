@@ -1,4 +1,4 @@
-﻿namespace DefaultNamespace
+﻿namespace UI
 {
     public interface IPanel
     {

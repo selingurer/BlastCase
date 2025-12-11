@@ -1,6 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Cysharp.Threading.Tasks;
+using Event;
+using Event.Game;
+using Game;
 using Game.Game.Grid;
 using ScriptableObject;
 using Service;
@@ -11,31 +15,35 @@ using VContainer.Unity;
 
 namespace Controller
 {
-    public class GridService : IGridService, IStartable , IDisposable
+    public class GridService : IGridService, IStartable, IDisposable
     {
-        const float BORDER_CUBE = 0.05f;
         const float GRID_SPACING_X = 0.99f;
         const float GRID_SPACING_Y = 0.8f;
-        const float LEFTPADDING = 0;
-        const float RIGHTPADDING = 0;
-        const float TOPPADDING = 1.5f;
-        const float BOTTOMPADDING = 3f;
+        const float LEFT_PADDING = 0;
+        const float RIGHT_PADDING = 0;
+        const float TOP_PADDING = 1.5f;
+        const float BOTTOM_PADDING = 3f;
 
-        private GridConfig gridConfig;
-        private ILeanTouchService leanTouchService;
-        private GameObject gridObject;
-        private float finalWidth;
-        private float finalHeight;
-        private float cellW;
-        private float cellH;
+        private readonly IInputService _ınputService;
+        private readonly ILevelService _levelService;
+        private readonly IEventMap _eventMap;
+        private GridConfig _gridConfig;
+        private GameObject _gridObject;
+        private float _finalWidth;
+        private float _finalHeight;
+        private float _cellW;
+        private float _cellH;
+
+        private GridPlaceableType _clickedType;
+
         public Transform GridTransform
         {
-            get => gridObject.transform;
-            set => gridObject.transform.parent = value;
+            get => _gridObject.transform;
+            set => _gridObject.transform.parent = value;
         }
 
         public TileCell[,] Cells { get; set; }
-        
+
         public Vector3 OriginStartPos { get; set; }
         public int Rows { get; set; }
         public int Cols { get; set; }
@@ -43,26 +51,29 @@ namespace Controller
         public float FinalScale { get; private set; }
 
         [Inject]
-        public GridService(GridConfig gridConfig, GameObject gridObject, ILeanTouchService leanTouchService)
+        public GridService(GridConfig gridConfig, GameObject gridObject, IInputService ınputService,
+            ILevelService levelService, IEventMap eventMap)
         {
-            this.gridConfig = gridConfig;
-            this.gridObject = gridObject;
-            this.leanTouchService = leanTouchService;
-            this.leanTouchService.OnDragEnd += LeanTouchServiceOnOnDragEnd;
+            _gridConfig = gridConfig;
+            _gridObject = gridObject;
+            _ınputService = ınputService;
+            _levelService = levelService;
+            _eventMap = eventMap;
+            _ınputService.OnDragEnd += InputServiceOnOnDragEnd;
         }
 
-        private void LeanTouchServiceOnOnDragEnd(Vector3 worldPos)
+        private void InputServiceOnOnDragEnd(Vector3 worldPos)
         {
             float localX = worldPos.x - OriginStartPos.x;
             float localY = worldPos.y - OriginStartPos.y;
-            
-            int col = Mathf.FloorToInt(localX / cellW);
-            int row = Mathf.FloorToInt(localY / cellH);
-            
+
+            int col = Mathf.FloorToInt(localX / _cellW);
+            int row = Mathf.FloorToInt(localY / _cellH);
+
             if (row < 0 || row >= Cells.GetLength(0)) return;
             if (col < 0 || col >= Cells.GetLength(1)) return;
 
-             Cells[row, col].OccupiedObject.ClickedAction();
+            MatchCheck(Cells[row, col]);
         }
 
 
@@ -82,11 +93,11 @@ namespace Controller
         private void CalculatorGridSize()
         {
             Camera cam = Camera.main;
-            RectTransform rect = gridObject.GetComponent<RectTransform>();
-            SpriteRenderer renderer = gridObject.GetComponent<SpriteRenderer>();
-            if (!gridConfig.GridSizeAuto)
+            RectTransform rect = _gridObject.GetComponent<RectTransform>();
+            SpriteRenderer renderer = _gridObject.GetComponent<SpriteRenderer>();
+            if (!_gridConfig.GridSizeAuto)
             {
-                Vector2 value = new Vector2(gridConfig.GridWith, gridConfig.GridHeight);
+                Vector2 value = new Vector2(_gridConfig.GridWith, _gridConfig.GridHeight);
                 rect.sizeDelta = value;
                 renderer.size = value;
                 return;
@@ -95,57 +106,161 @@ namespace Controller
             float worldHeight = cam.orthographicSize * 2f;
             float worldWidth = worldHeight * Screen.width / Screen.height;
 
-            finalWidth = worldWidth - (LEFTPADDING + RIGHTPADDING);
+            _finalWidth = worldWidth - (LEFT_PADDING + RIGHT_PADDING);
 
-            finalHeight = worldHeight - (TOPPADDING + BOTTOMPADDING);
-            Vector2 finalSize = new Vector2(finalWidth, finalHeight);
+            _finalHeight = worldHeight - (TOP_PADDING + BOTTOM_PADDING);
+            Vector2 finalSize = new Vector2(_finalWidth, _finalHeight);
             renderer.size = finalSize;
             rect.sizeDelta = finalSize;
         }
-        
+
         private void CreateGrid()
         {
-             cellW = gridConfig.CubeRenderer.bounds.size.x * GRID_SPACING_X;
-             cellH = gridConfig.CubeRenderer.bounds.size.y * GRID_SPACING_Y;
+            _cellW = _gridConfig.CubeRenderer.bounds.size.x * GRID_SPACING_X;
+            _cellH = _gridConfig.CubeRenderer.bounds.size.y * GRID_SPACING_Y;
 
-            var bgBounds = gridObject.GetComponent<SpriteRenderer>().bounds;
+            var bgBounds = _gridObject.GetComponent<SpriteRenderer>().bounds;
 
             float areaW = bgBounds.size.x;
             float areaH = bgBounds.size.y;
 
-            Cols = Mathf.FloorToInt(areaW / cellW);
-            Rows = Mathf.FloorToInt(areaH / cellH);
+            Cols = Mathf.FloorToInt(areaW / _cellW);
+            Rows = Mathf.FloorToInt(areaH / _cellH);
 
-            float scaleW = areaW / (Cols * cellW);
-            float scaleH = areaH / (Rows * cellH);
+            float scaleW = areaW / (Cols * _cellW);
+            float scaleH = areaH / (Rows * _cellH);
             FinalScale = Mathf.Min(scaleW, scaleH);
 
             Cells = new TileCell[Rows, Cols];
 
-            float totalW = Cols * cellW * FinalScale;
-            float totalH = Rows * cellH * FinalScale;
-
-            float startX = bgBounds.min.x + cellW * FinalScale / 2f;
-            float startY = bgBounds.min.y + cellH * FinalScale / 2f;
+            float startX = bgBounds.min.x + _cellW * FinalScale / 2f;
+            float startY = bgBounds.min.y + _cellH * FinalScale / 2f;
 
             OriginStartPos = new Vector3(startX, startY);
-            
+
             for (int r = 0; r < Rows; r++)
             {
                 for (int c = 0; c < Cols; c++)
                 {
-                    float x = startX + c * cellW * FinalScale;
-                    float y = startY + r * cellH * FinalScale;
+                    float x = startX + c * _cellW * FinalScale;
+                    float y = startY + r * _cellH * FinalScale;
 
                     Cells[r, c] = new TileCell(r, c, new Vector3(x, y));
                 }
             }
         }
 
+        private void MatchCheck(TileCell clickedCell)
+        {
+            List<Cube> connected = FindConnectedSameType(clickedCell);
+
+            if (connected.Count >= 2)
+            {
+                foreach (var cube in connected)
+                {
+                    cube.Explode();
+                    Cells[cube.Cell.Row, cube.Cell.Col].OccupiedObject = null;
+                }
+
+                _levelService.MovesUpdate();
+                _levelService.CheckGoal(_clickedType, connected.Count,connected);
+                CollapseColumns().Forget();
+            }
+        }
+
+        private async UniTask CollapseColumns()
+        {
+            List<UniTask> tasks = new List<UniTask>();
+
+            for (int c = 0; c < Cols; c++)
+            {
+                for (int r = 0; r < Rows; r++)
+                {
+                    if (Cells[r, c].OccupiedObject == null)
+                    {
+                        for (int k = r + 1; k < Rows; k++)
+                        {
+                            var obj = Cells[k, c].OccupiedObject;
+
+                            if (obj != null)
+                            {
+                                Cells[r, c].OccupiedObject = obj;
+                                Cells[k, c].OccupiedObject = null;
+
+                                obj.SetCell(Cells[r, c]);
+
+                                tasks.Add(obj.AnimateFallTo(Cells[r, c].WorldPos));
+
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (tasks.Count > 0)
+                await UniTask.WhenAll(tasks);
+            
+            _eventMap.Publish(new SpawnCube());
+        }
+
+        
+
+
+        private static readonly (int r, int c)[] dirs =
+        {
+            (-1, 0), // up
+            (1, 0), // down
+            (0, -1), // left
+            (0, 1), // right
+        };
+
+        public List<Cube> FindConnectedSameType(TileCell start)
+        {
+            var result = new List<Cube>();
+            var visited = new HashSet<TileCell>();
+
+            _clickedType = start.OccupiedObject.GetType();
+
+            DFS(start);
+            return result;
+
+            void DFS(TileCell cell)
+            {
+                if (cell == null || visited.Contains(cell)) return;
+                if (cell.OccupiedObject == null) return;
+                if (cell.OccupiedObject.GetType() != _clickedType) return;
+
+                visited.Add(cell);
+                result.Add((Cube)cell.OccupiedObject);
+
+                foreach (var d in dirs)
+                {
+                    int nr = cell.Row + d.r;
+                    int nc = cell.Col + d.c;
+
+                    if (IsValid(nr, nc, cell.OccupiedObject.GetType()))
+                        DFS(Cells[nr, nc]);
+                }
+            }
+        }
+
+        private bool IsValid(int r, int c, GridPlaceableType type)
+        {
+            if (r < 0 || r >= Rows || c < 0 || c >= Cols)
+                return false;
+
+            var cell = Cells[r, c];
+
+            if (cell.OccupiedObject == null)
+                return false;
+
+            return cell.OccupiedObject.GetType() == type;
+        }
 
         public void Dispose()
         {
-            leanTouchService.OnDragEnd -= LeanTouchServiceOnOnDragEnd;
+            _ınputService.OnDragEnd -= InputServiceOnOnDragEnd;
         }
     }
 

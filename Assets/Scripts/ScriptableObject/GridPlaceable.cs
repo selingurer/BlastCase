@@ -7,21 +7,23 @@ namespace ScriptableObject
 
     public enum GridPlaceableType
     {
-        BlueCube = 0, 
+        BlueCube = 0,
         RedCube = 1,
         GreenCube = 2,
-        PupleCube = 3,
+        PurpleCube = 3,
         YellowCube = 4,
         Balloon = 5,
-        Rocket = 6
+        Rocket = 6,
+        Particle = 7
     }
+
     [Serializable]
     public struct GridObject
     {
         public GameObject prefab;
         public GridPlaceableType type;
     }
-    
+
     [CreateAssetMenu(fileName = "GridPlaceable", menuName = "ScriptableObject/GridPlaceable")]
     public class GridPlaceable : ScriptableObject
     {

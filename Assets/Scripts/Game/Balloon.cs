@@ -1,18 +1,48 @@
-﻿namespace Game
+﻿using Cysharp.Threading.Tasks;
+using DG.Tweening;
+using Game.Game.Grid;
+using UnityEngine;
+
+namespace Game
 {
     using ScriptableObject;
 
-    public class Balloon : GoalBase, IGridPlaceable
+    public class Balloon :MonoBehaviour, IGoal, IGridPlaceable
     {
-        public override GoalType GoalType { get => goalType; }
+        
+        public TileCell Cell { get => _cell; }
+        
+        private TileCell _cell;
+        public async UniTask DespawnAsync()
+        {
+          
+        }
+
         public GridPlaceableType GetType()
         {
             return GridPlaceableType.Balloon;
         }
 
+        public void SetPosition(Vector2 position)
+        {
+            transform.position = position;
+        }
+
         public void ClickedAction()
         {
             throw new System.NotImplementedException();
+        }
+
+        public async UniTask AnimateFallTo(Vector2 position)
+        {
+            Sequence sequence = DOTween.Sequence();
+            sequence.Append(transform.DOMove(position, 0.25f).SetEase(Ease.OutQuad));
+
+            await sequence.AsyncWaitForCompletion(); 
+        }
+        public void SetCell(TileCell cell)
+        {
+            _cell = cell;
         }
     }
 }

@@ -1,10 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading;
 using Controller;
 using Cysharp.Threading.Tasks;
+using DG.Tweening;
+using Event;
+using Event.Game;
 using Game.Game.Grid;
-using ScriptableObject;
+using Service;
 using UnityEngine;
 using VContainer;
 using VContainer.Unity;
@@ -14,48 +16,70 @@ namespace Game
 {
     public class CubeFactory : IStartable, IDisposable
     {
-        private TilePool tilePool;
-        private IGridService gridService;
+        private readonly IPoolService _poolService;
+        private readonly IGridService _gridService;
+        private readonly IEventMap _eventMap;
 
         [Inject]
-        public CubeFactory(TilePool tilePool, IGridService gridService)
+        public CubeFactory(IPoolService poolService, IGridService gridService, IEventMap eventMap)
         {
-            this.tilePool = tilePool;
-            this.gridService = gridService;
+            _poolService = poolService;
+            _gridService = gridService;
+            _eventMap = eventMap;
         }
+
+        public async UniTask CubesClear()
+        {
+            TileCell[,] cells = _gridService.Cells;
+
+            List<UniTask> tasks = new List<UniTask>();
+
+            for (int r = 0; r < _gridService.Rows; r++)
+            {
+                for (int c = 0; c < _gridService.Cols; c++)
+                {
+                    IGridPlaceable cube = cells[r, c].OccupiedObject;
+                    if (cube != null)
+                    {
+                        tasks.Add(cube.DespawnAsync());
+                        cells[r, c].OccupiedObject = null;
+                    }
+                }
+            }
+
+            await UniTask.WhenAll(tasks);
+        }
+
 
         public async UniTask SpawnRandomCube()
         {
-            await UniTask.WaitUntil(() => gridService.Cells != null, cancellationToken: CancellationToken.None);
+            await UniTask.WaitUntil(() => _gridService.Cells != null);
 
-            TileCell[,] cells = gridService.Cells;
+            TileCell[,] cells = _gridService.Cells;
 
-            List<GridPlaceableType> randomTypes = new List<GridPlaceableType>
+            Type[] randomTypes =
             {
-                GridPlaceableType.BlueCube,
-                GridPlaceableType.RedCube,
-                GridPlaceableType.GreenCube,
-                GridPlaceableType.PupleCube,
-                GridPlaceableType.YellowCube,
+                typeof(BlueCube),
+                typeof(RedCube),
+                typeof(GreenCube),
+                typeof(PurpleCube),
+                typeof(YellowCube),
             };
-            int orderInLayer = 1;
 
-            for (int r = 0; r < gridService.Rows; r++)
+            for (int r = 0; r < _gridService.Rows; r++)
             {
-                orderInLayer++;
-
-                for (int c = 0; c < gridService.Cols; c++)
+                for (int c = 0; c < _gridService.Cols; c++)
                 {
                     TileCell cell = cells[r, c];
 
-                    // 1) Random cube tipi seç
-                    GridPlaceableType type = randomTypes[Random.Range(0, randomTypes.Count)];
+                    if (cell.OccupiedObject != null)
+                        continue;
 
-                    // 2) Pool’dan cube çek
-                    IGridPlaceable cube = tilePool.Get(type);
+                    Type randomType = randomTypes[Random.Range(0, randomTypes.Length)];
 
-                    // 3) Pozisyona yerleştir
-                    PlaceCubeOnCell(cube, cell, orderInLayer);
+                    IGridPlaceable cube = _poolService.Get(randomType);
+
+                    PlaceCubeOnCell(cube, cell, r + 2);
                 }
             }
         }
@@ -64,17 +88,24 @@ namespace Game
         {
             GameObject go = (cube as MonoBehaviour).gameObject;
 
-            go.GetComponent<SpriteRenderer>().sortingOrder = orderInLayer;
             go.transform.position = cell.WorldPos;
+            cube.SetCell(cell);
             cell.OccupiedObject = cube;
         }
-
+        private void OnSpawnCube(SpawnCube obj)
+        {
+            SpawnRandomCube().Forget();
+        }
         public void Start()
         {
+            _eventMap.Subscribe<SpawnCube>(OnSpawnCube);
         }
+
+      
 
         public void Dispose()
         {
+            _eventMap.UnSubscribe<SpawnCube>(OnSpawnCube);
         }
     }
 }

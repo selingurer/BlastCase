@@ -6,21 +6,13 @@ namespace ScriptableObject
     using UnityEngine;
 
     [Serializable]
-    public struct LevelGoalsConfig
+    public class LevelGoalsConfig
     {
-        public GoalType Type;
+        public GridPlaceableType Type;
         public int GoalCount;
+        public Sprite GoalSprite;
     }
-
-    public enum GoalType
-    {
-        BlueCube = 0,
-        RedCube = 1,
-        PupleCube = 2,
-        YellowCube = 3,
-        GreenCube = 4,
-        Balloon = 5,
-    }
+    
 
     [CreateAssetMenu(menuName = "ScriptableObject/LevelConfig")]
     public class LevelConfig : ScriptableObject
@@ -28,5 +20,11 @@ namespace ScriptableObject
         public List<LevelGoalsConfig> LevelGoals;
         public int MovesCount;
         public int LevelID;
+
+        public LevelConfig Clone()
+        {
+            LevelConfig clone = Instantiate(this);
+            return clone;
+        }
     }
 }
