@@ -8,6 +8,6 @@ namespace Event
     {
         public GridPlaceableType Type;
         public int GoalCount;
-        public List<Vector3> UIpositions;
+        public List<Vector2> UIpositions;
     }
 }

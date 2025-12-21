@@ -36,6 +36,7 @@ namespace VContainer
             builder.Register<PoolService>(Lifetime.Singleton).AsSelf().AsImplementedInterfaces()
                 .WithParameter(gridPrefab).WithParameter(panelLibrary);
             builder.Register<LevelService>(Lifetime.Singleton).AsImplementedInterfaces();
+            builder.Register<GoalService>(Lifetime.Singleton).AsImplementedInterfaces();
             builder.Register<CubeFactory>(Lifetime.Singleton).AsSelf().AsImplementedInterfaces();
             builder.RegisterEntryPoint<GridService>().WithParameter(gridPrefab);
             builder.RegisterEntryPoint<GameService>();

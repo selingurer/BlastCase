@@ -57,45 +57,45 @@ namespace Service
             });
         }
 
-        public void CheckGoal(GridPlaceableType type, int cubeCount, List<Cube> cubes)
-        {
-            var levelGoalsConfig = _currentLevel.LevelGoals.Find(x => x.Type == type);
-
-            if (levelGoalsConfig == null)
-                return;
-
-            levelGoalsConfig.GoalCount = Mathf.Max(0, levelGoalsConfig.GoalCount - cubeCount);
-            
-            List<Vector3> uIpositions = new List<Vector3>();
-            
-            foreach (var cube in cubes)
-            {
-                uIpositions.Add(cube.transform.position);
-            }
-
-            _eventMap.Publish(new GoalDataChanged()
-            {
-                GoalCount = levelGoalsConfig.GoalCount,
-                Type = type,
-                UIpositions = uIpositions
-            });
-
-            int completedGoalsCount = 0;
-
-            if (levelGoalsConfig.GoalCount == 0)
-            {
-                foreach (var goal in _currentLevel.LevelGoals)
-                {
-                    completedGoalsCount = _currentLevel.LevelGoals.Count(g => g.GoalCount == 0);
-                }
-
-                if (_currentLevel.LevelGoals.Count == completedGoalsCount)
-                {
-                    // _eventMap.Publish(new SuccessLevelCompleted()); TODO
-                    _poolService.GetPanel<LevelCompletedPanel>();
-                }
-            }
-        }
+        // public void CheckGoal(GridPlaceableType type, int cubeCount, List<Cube> cubes)
+        // {
+        //     var levelGoalsConfig = _currentLevel.LevelGoals.Find(x => x.Type == type);
+        //
+        //     if (levelGoalsConfig == null)
+        //         return;
+        //
+        //     levelGoalsConfig.GoalCount = Mathf.Max(0, levelGoalsConfig.GoalCount - cubeCount);
+        //     
+        //     List<Vector3> uIpositions = new List<Vector3>();
+        //     
+        //     foreach (var cube in cubes)
+        //     {
+        //         uIpositions.Add(cube.transform.position);
+        //     }
+        //
+        //     _eventMap.Publish(new GoalDataChanged()
+        //     {
+        //         GoalCount = levelGoalsConfig.GoalCount,
+        //         Type = type,
+        //         UIpositions = uIpositions
+        //     });
+        //
+        //     int completedGoalsCount = 0;
+        //
+        //     if (levelGoalsConfig.GoalCount == 0)
+        //     {
+        //         foreach (var goal in _currentLevel.LevelGoals)
+        //         {
+        //             completedGoalsCount = _currentLevel.LevelGoals.Count(g => g.GoalCount == 0);
+        //         }
+        //
+        //         if (_currentLevel.LevelGoals.Count == completedGoalsCount)
+        //         {
+        //             // _eventMap.Publish(new SuccessLevelCompleted()); TODO
+        //             _poolService.GetPanel<LevelCompletedPanel>();
+        //         }
+        //     }
+        // }
 
         public LevelConfig UpdateCurrentLevel()
         {

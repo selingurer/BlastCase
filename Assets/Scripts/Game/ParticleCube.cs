@@ -14,7 +14,7 @@ namespace Game
         {
         }
 
-        public GridPlaceableType GetType()
+        public GridPlaceableType GetGridPlaceableType()
         {
             return GridPlaceableType.Particle;
         }

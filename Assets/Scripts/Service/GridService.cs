@@ -27,8 +27,10 @@ namespace Controller
         private readonly IInputService _ınputService;
         private readonly ILevelService _levelService;
         private readonly IEventMap _eventMap;
+        private readonly IGoalService _goalService;
         private GridConfig _gridConfig;
         private GameObject _gridObject;
+        private GridPlaceable _gridPlaceable;
         private float _finalWidth;
         private float _finalHeight;
         private float _cellW;
@@ -42,6 +44,11 @@ namespace Controller
             set => _gridObject.transform.parent = value;
         }
 
+        public GridPlaceable GridPlaceable
+        {
+            get => _gridPlaceable;
+        }
+
         public TileCell[,] Cells { get; set; }
 
         public Vector3 OriginStartPos { get; set; }
@@ -52,14 +59,29 @@ namespace Controller
 
         [Inject]
         public GridService(GridConfig gridConfig, GameObject gridObject, IInputService ınputService,
-            ILevelService levelService, IEventMap eventMap)
+            ILevelService levelService, IEventMap eventMap, IGoalService goalService, GridPlaceable gridPlaceable)
         {
             _gridConfig = gridConfig;
             _gridObject = gridObject;
             _ınputService = ınputService;
             _levelService = levelService;
             _eventMap = eventMap;
+            _goalService = goalService;
+            _gridPlaceable = gridPlaceable;
             _ınputService.OnDragEnd += InputServiceOnOnDragEnd;
+            _eventMap.Subscribe<BalloonExplode>(OnBalloonExplode);
+        }
+
+        private void OnBalloonExplode(BalloonExplode balloonExplode)
+        {
+            foreach (var cubeCell in balloonExplode.TileCell)
+            {
+                if (cubeCell.OccupiedObject is IGridPlaceable cube)
+                {
+                    cube.DespawnAsync();
+                    Cells[cubeCell.Row, cubeCell.Col].OccupiedObject = null;
+                }
+            }
         }
 
         private void InputServiceOnOnDragEnd(Vector3 worldPos)
@@ -163,7 +185,7 @@ namespace Controller
                 }
 
                 _levelService.MovesUpdate();
-                _levelService.CheckGoal(_clickedType, connected.Count,connected);
+                _goalService.CheckGoal(_clickedType, connected, Cells);
                 CollapseColumns().Forget();
             }
         }
@@ -200,11 +222,9 @@ namespace Controller
 
             if (tasks.Count > 0)
                 await UniTask.WhenAll(tasks);
-            
+
             _eventMap.Publish(new SpawnCube());
         }
-
-        
 
 
         private static readonly (int r, int c)[] dirs =
@@ -220,26 +240,37 @@ namespace Controller
             var result = new List<Cube>();
             var visited = new HashSet<TileCell>();
 
-            _clickedType = start.OccupiedObject.GetType();
+            _clickedType = start.OccupiedObject.GetGridPlaceableType();
 
             DFS(start);
             return result;
 
             void DFS(TileCell cell)
             {
-                if (cell == null || visited.Contains(cell)) return;
-                if (cell.OccupiedObject == null) return;
-                if (cell.OccupiedObject.GetType() != _clickedType) return;
+                if (cell == null || visited.Contains(cell))
+                    return;
+
+                if (cell.OccupiedObject == null)
+                    return;
+
+                if (cell.OccupiedObject.GetGridPlaceableType() != _clickedType)
+                    return;
+
 
                 visited.Add(cell);
-                result.Add((Cube)cell.OccupiedObject);
+
+                if (cell.OccupiedObject is Cube cube)
+                {
+                    result.Add(cube);
+                }
+
 
                 foreach (var d in dirs)
                 {
                     int nr = cell.Row + d.r;
                     int nc = cell.Col + d.c;
 
-                    if (IsValid(nr, nc, cell.OccupiedObject.GetType()))
+                    if (IsValid(nr, nc, cell.OccupiedObject.GetGridPlaceableType()))
                         DFS(Cells[nr, nc]);
                 }
             }
@@ -255,17 +286,19 @@ namespace Controller
             if (cell.OccupiedObject == null)
                 return false;
 
-            return cell.OccupiedObject.GetType() == type;
+            return cell.OccupiedObject.GetGridPlaceableType() == type;
         }
 
         public void Dispose()
         {
             _ınputService.OnDragEnd -= InputServiceOnOnDragEnd;
+            _eventMap.UnSubscribe<BalloonExplode>(OnBalloonExplode);
         }
     }
 
     public interface IGridService
     {
+        public GridPlaceable GridPlaceable { get; }
         public TileCell[,] Cells { get; set; }
         public Vector3 OriginStartPos { get; set; }
         public int Rows { get; set; }

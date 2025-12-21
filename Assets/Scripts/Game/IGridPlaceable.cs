@@ -8,7 +8,7 @@ namespace Game
     public interface IGridPlaceable
     {
         public UniTask DespawnAsync();
-        public GridPlaceableType GetType();
+        public GridPlaceableType GetGridPlaceableType();
         public void SetPosition(Vector2 position);
         public void ClickedAction();
 

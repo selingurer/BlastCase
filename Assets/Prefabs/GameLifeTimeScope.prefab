@@ -51,3 +51,8 @@ MonoBehaviour:
   gridConfig: {fileID: 11400000, guid: 0f8ce6570dfbbfe49ac7b3090d9574a3, type: 2}
   levelDatabase: {fileID: 11400000, guid: 08d12c54eaec97240a0e081913002aee, type: 2}
   gridPlaceable: {fileID: 11400000, guid: 5a33914589c2f0d42b1c3c60e499d224, type: 2}
+  gridPrefab: {fileID: 0}
+  gamePanel: {fileID: 0}
+  panelLibrary: {fileID: 0}
+  canvas: {fileID: 0}
+  goalRegistry: {fileID: 11400000, guid: 939c864e8bddcbc428064a43b7e0c9d0, type: 2}

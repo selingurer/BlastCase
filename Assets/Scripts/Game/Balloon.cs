@@ -1,24 +1,26 @@
 ﻿using Cysharp.Threading.Tasks;
 using DG.Tweening;
 using Game.Game.Grid;
+using Service;
 using UnityEngine;
+using VContainer;
 
 namespace Game
 {
     using ScriptableObject;
 
-    public class Balloon :MonoBehaviour, IGoal, IGridPlaceable
+    public class Balloon : MonoBehaviour, IGoal, IGridPlaceable
     {
-        
+        [Inject] private IPoolService  _poolService;
         public TileCell Cell { get => _cell; }
         
         private TileCell _cell;
         public async UniTask DespawnAsync()
         {
-          
+            _poolService.Return(this);
         }
 
-        public GridPlaceableType GetType()
+        public GridPlaceableType GetGridPlaceableType()
         {
             return GridPlaceableType.Balloon;
         }

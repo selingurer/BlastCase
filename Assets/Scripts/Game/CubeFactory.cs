@@ -1,8 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using Controller;
 using Cysharp.Threading.Tasks;
-using DG.Tweening;
 using Event;
 using Event.Game;
 using Game.Game.Grid;
@@ -19,13 +19,16 @@ namespace Game
         private readonly IPoolService _poolService;
         private readonly IGridService _gridService;
         private readonly IEventMap _eventMap;
+        private readonly IGoalService _goalService;
 
         [Inject]
-        public CubeFactory(IPoolService poolService, IGridService gridService, IEventMap eventMap)
+        public CubeFactory(IPoolService poolService, IGridService gridService, IEventMap eventMap,
+            IGoalService goalService)
         {
             _poolService = poolService;
             _gridService = gridService;
             _eventMap = eventMap;
+            _goalService = goalService;
         }
 
         public async UniTask CubesClear()
@@ -50,7 +53,6 @@ namespace Game
             await UniTask.WhenAll(tasks);
         }
 
-
         public async UniTask SpawnRandomCube()
         {
             await UniTask.WaitUntil(() => _gridService.Cells != null);
@@ -65,24 +67,76 @@ namespace Game
                 typeof(PurpleCube),
                 typeof(YellowCube),
             };
-
+            
             for (int r = 0; r < _gridService.Rows; r++)
             {
                 for (int c = 0; c < _gridService.Cols; c++)
                 {
                     TileCell cell = cells[r, c];
-
                     if (cell.OccupiedObject != null)
                         continue;
 
-                    Type randomType = randomTypes[Random.Range(0, randomTypes.Length)];
+                    IGridPlaceable objToPlace = null;
 
-                    IGridPlaceable cube = _poolService.Get(randomType);
+                    if (_goalService.GetActiveGoalTypes().Any() && Random.value < 0.2f)
+                    {
+                        var goalType = _goalService.GetActiveGoalTypes().OrderBy(x => Random.value).First();
 
-                    PlaceCubeOnCell(cube, cell, r + 2);
+                        var cubeData = _gridService.GridPlaceable.GridObjects
+                            .FirstOrDefault(x => x.type == goalType);
+
+                        if (cubeData.prefab != null)
+                        {
+                            Type cubeType = cubeData.prefab.GetComponent<IGridPlaceable>().GetType();
+                            objToPlace = _poolService.Get(cubeType);
+                        }
+                    }
+
+                    if (objToPlace == null)
+                    {
+                        Type randomCubeType = randomTypes[Random.Range(0, randomTypes.Length)];
+                        objToPlace = _poolService.Get(randomCubeType);
+                    }
+
+                    PlaceCubeOnCell(objToPlace, cell, r + 2);
                 }
             }
+
         }
+        
+
+        // public async UniTask SpawnRandomCube()
+        // {
+        //     await UniTask.WaitUntil(() => _gridService.Cells != null);
+        //
+        //     TileCell[,] cells = _gridService.Cells;
+        //
+        //     Type[] randomTypes =
+        //     {
+        //         typeof(BlueCube),
+        //         typeof(RedCube),
+        //         typeof(GreenCube),
+        //         typeof(PurpleCube),
+        //         typeof(YellowCube),
+        //     };
+        //
+        //     for (int r = 0; r < _gridService.Rows; r++)
+        //     {
+        //         for (int c = 0; c < _gridService.Cols; c++)
+        //         {
+        //             TileCell cell = cells[r, c];
+        //
+        //             if (cell.OccupiedObject != null)
+        //                 continue;
+        //
+        //             Type randomType = randomTypes[Random.Range(0, randomTypes.Length)];
+        //
+        //             IGridPlaceable cube = _poolService.Get(randomType);
+        //
+        //             PlaceCubeOnCell(cube, cell, r + 2);
+        //         }
+        //     }
+        // }
 
         private void PlaceCubeOnCell(IGridPlaceable cube, TileCell cell, int orderInLayer)
         {
@@ -92,16 +146,17 @@ namespace Game
             cube.SetCell(cell);
             cell.OccupiedObject = cube;
         }
+
         private void OnSpawnCube(SpawnCube obj)
         {
             SpawnRandomCube().Forget();
         }
+
         public void Start()
         {
             _eventMap.Subscribe<SpawnCube>(OnSpawnCube);
         }
 
-      
 
         public void Dispose()
         {

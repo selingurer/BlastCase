@@ -14,7 +14,8 @@ namespace ScriptableObject
         YellowCube = 4,
         Balloon = 5,
         Rocket = 6,
-        Particle = 7
+        Particle = 7,
+        Duck = 8,
     }
 
     [Serializable]

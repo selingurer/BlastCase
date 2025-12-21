@@ -11,6 +11,5 @@ namespace Service
         public void NextLevel();
         public LevelConfig GetCurrentLevel();
         public void MovesUpdate();
-        public void CheckGoal(GridPlaceableType type, int cubeCount, List<Cube> cubes);
     }
 }

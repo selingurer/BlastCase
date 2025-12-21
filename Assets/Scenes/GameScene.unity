@@ -144,6 +144,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 1825794094}
     - target: {fileID: 5485973408132074907, guid: 1ff9c45c936287c459f7f5fa874fc61f, type: 3}
+      propertyPath: goalRegistry
+      value: 
+      objectReference: {fileID: 11400000, guid: 939c864e8bddcbc428064a43b7e0c9d0, type: 2}
+    - target: {fileID: 5485973408132074907, guid: 1ff9c45c936287c459f7f5fa874fc61f, type: 3}
       propertyPath: panelLibrary
       value: 
       objectReference: {fileID: 11400000, guid: b130f181b21ac90439de38b0c606e55b, type: 2}

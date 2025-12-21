@@ -28,7 +28,7 @@ namespace Game
             _poolService.Return(this);
         }
 
-        public GridPlaceableType GetType()
+        public GridPlaceableType GetGridPlaceableType()
         {
             return gridPlaceableType;
         }

@@ -16,8 +16,8 @@ MonoBehaviour:
   - Type: 0
     GoalCount: 5
     GoalSprite: {fileID: 4623838805735432701, guid: a2eeddfc83f71fe45b8f0edee0a01d1d, type: 3}
-  - Type: 3
-    GoalCount: 1
-    GoalSprite: {fileID: -5332377577733524791, guid: f65e2c691e2d8ca448f5ed936cffaa48, type: 3}
+  - Type: 1
+    GoalCount: 3
+    GoalSprite: {fileID: 7579967009846751310, guid: 4fe71c364ca60df4596ad4a9656b0d94, type: 3}
   MovesCount: 10
   LevelID: 1
